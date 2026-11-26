@@ -77,6 +77,14 @@ type ModelParameters struct {
 	// +crossplane:generate:reference:type=github.com/crossplane/provider-aws/apis/identity/v1beta1.IAM
 	// +crossplane:generate:reference:extractor=Count()
 	Count *float64
+
+	// +crossplane:generate:reference:type=github.com/crossplane/provider-aws/apis/identity/v1beta1.IAM
+	// +crossplane:generate:reference:extractor=UserID()
+	UserID *int64
+
+	// +crossplane:generate:reference:type=github.com/crossplane/provider-aws/apis/identity/v1beta1.IAM
+	// +crossplane:generate:reference:extractor=UserID()
+	UserIDs []*int64
 }
 
 type NetworkSpec struct {
@@ -333,6 +341,40 @@ func (mg *Model) ResolveReferences(ctx context.Context, c client.Reader) error {
 	mg.Spec.ForProvider.Count = reference.ToFloatPtrValue(rsp.ResolvedValue)
 	mg.Spec.ForProvider.CountRef = rsp.ResolvedReference
 
+	rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
+		CurrentValue: reference.FromIntPtrValue(mg.Spec.ForProvider.UserID),
+		Extract:      UserID(),
+		Namespace:    mg.GetNamespace(),
+		Reference:    mg.Spec.ForProvider.UserIDRef,
+		Selector:     mg.Spec.ForProvider.UserIDSelector,
+		To: reference.To{
+			List:    &v1beta1.IAMList{},
+			Managed: &v1beta1.IAM{},
+		},
+	})
+	if err != nil {
+		return errors.Wrap(err, "mg.Spec.ForProvider.UserID")
+	}
+	mg.Spec.ForProvider.UserID = reference.ToIntPtrValue(rsp.ResolvedValue)
+	mg.Spec.ForProvider.UserIDRef = rsp.ResolvedReference
+
+	mrsp, err = r.ResolveMultiple(ctx, reference.MultiResolutionRequest{
+		CurrentValues: reference.FromIntPtrValues(mg.Spec.ForProvider.UserIDs),
+		Extract:       UserID(),
+		Namespace:     mg.GetNamespace(),
+		References:    mg.Spec.ForProvider.UserIDsRefs,
+		Selector:      mg.Spec.ForProvider.UserIDsSelector,
+		To: reference.To{
+			List:    &v1beta1.IAMList{},
+			Managed: &v1beta1.IAM{},
+		},
+	})
+	if err != nil {
+		return errors.Wrap(err, "mg.Spec.ForProvider.UserIDs")
+	}
+	mg.Spec.ForProvider.UserIDs = reference.ToIntPtrValues(mrsp.ResolvedValues)
+	mg.Spec.ForProvider.UserIDsRefs = mrsp.ResolvedReferences
+
 	return nil
 }
 `
@@ -563,6 +605,40 @@ func (mg *Model) ResolveReferences(ctx context.Context, c client.Reader) error {
 	}
 	mg.Spec.ForProvider.Count = reference.ToFloatPtrValue(rsp.ResolvedValue)
 	mg.Spec.ForProvider.CountRef = rsp.ResolvedReference
+
+	rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+		CurrentValue: reference.FromIntPtrValue(mg.Spec.ForProvider.UserID),
+		Extract:      UserID(),
+		Namespace:    mg.GetNamespace(),
+		Reference:    mg.Spec.ForProvider.UserIDRef,
+		Selector:     mg.Spec.ForProvider.UserIDSelector,
+		To: reference.To{
+			List:    &v1beta1.IAMList{},
+			Managed: &v1beta1.IAM{},
+		},
+	})
+	if err != nil {
+		return errors.Wrap(err, "mg.Spec.ForProvider.UserID")
+	}
+	mg.Spec.ForProvider.UserID = reference.ToIntPtrValue(rsp.ResolvedValue)
+	mg.Spec.ForProvider.UserIDRef = rsp.ResolvedReference
+
+	mrsp, err = r.ResolveMultiple(ctx, reference.MultiNamespacedResolutionRequest{
+		CurrentValues: reference.FromIntPtrValues(mg.Spec.ForProvider.UserIDs),
+		Extract:       UserID(),
+		Namespace:     mg.GetNamespace(),
+		References:    mg.Spec.ForProvider.UserIDsRefs,
+		Selector:      mg.Spec.ForProvider.UserIDsSelector,
+		To: reference.To{
+			List:    &v1beta1.IAMList{},
+			Managed: &v1beta1.IAM{},
+		},
+	})
+	if err != nil {
+		return errors.Wrap(err, "mg.Spec.ForProvider.UserIDs")
+	}
+	mg.Spec.ForProvider.UserIDs = reference.ToIntPtrValues(mrsp.ResolvedValues)
+	mg.Spec.ForProvider.UserIDsRefs = mrsp.ResolvedReferences
 
 	return nil
 }

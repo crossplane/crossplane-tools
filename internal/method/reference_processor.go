@@ -78,6 +78,9 @@ type Reference struct {
 
 	// IsFloatPointer tells whether the current value pointer is of type float64
 	IsFloatPointer bool
+
+	// IsIntPointer tells whether the current value pointer is of type int64
+	IsIntPointer bool
 }
 
 // ReferenceProcessorOption is used to configure ReferenceProcessor.
@@ -125,18 +128,19 @@ func (rp *ReferenceProcessor) Process(_ *types.Named, f *types.Var, _, comment s
 	isPointer := false
 	isList := false
 	isFloatPointer := false
+	isIntPointer := false
 	refFieldName := f.Name() + "Ref"
 
 	// We don't support *[]string.
 	switch t := f.Type().(type) {
-	// *string|*float64
+	// *string|*float64|*int64
 	case *types.Pointer:
 		isPointer = true
-	// []string|[]float64.
+	// []string|[]float64|[]int64.
 	case *types.Slice:
 		isList = true
 		refFieldName = f.Name() + "Refs"
-		// []*string|[]*float64
+		// []*string|[]*float64|[]*int64
 		if _, ok := t.Elem().(*types.Pointer); ok {
 			isPointer = true
 		}
@@ -144,6 +148,10 @@ func (rp *ReferenceProcessor) Process(_ *types.Named, f *types.Var, _, comment s
 
 	if strings.HasSuffix(f.Type().String(), "*float64") {
 		isFloatPointer = true
+	}
+
+	if strings.HasSuffix(f.Type().String(), "*int64") {
+		isIntPointer = true
 	}
 
 	extractorPath := rp.DefaultExtractor
@@ -175,6 +183,7 @@ func (rp *ReferenceProcessor) Process(_ *types.Named, f *types.Var, _, comment s
 		IsPointer:           isPointer,
 		IsSlice:             isList,
 		IsFloatPointer:      isFloatPointer,
+		IsIntPointer:        isIntPointer,
 	})
 	return nil
 }
