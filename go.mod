@@ -2,7 +2,7 @@ module github.com/crossplane/crossplane-tools
 
 go 1.26.0
 
-toolchain go1.26.5
+toolchain go1.27.5
 
 require (
 	github.com/alecthomas/kingpin/v2 v2.4.0
